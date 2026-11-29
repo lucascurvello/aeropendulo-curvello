@@ -1,0 +1,176 @@
+// Versão preliminar: Feedforward + PID com referência suavizada.
+
+#include <Servo.h>
+#include <Wire.h>
+
+Servo esc;
+const int PINO_ESC = 9;
+
+const int AS5600_ADDR = 0x36;
+const int REG_RAW_ANGLE = 0x0E;
+
+float theta_offset = 0.0;
+
+float Kp = 3.00;
+float Ki = 4.00;
+float Kd = 1.10;
+
+const float U_OFFSET = 1037.0;
+const float K_GRAV   = 232.0;
+
+const int U_MIN = 1000;
+const int U_MAX = 1340;
+
+float theta_alvo = 45.0;
+float theta_ref  = 0.0;
+const float VELOCIDADE_REF = 15.0;
+
+float I_out = 0.0;
+float theta_medido_anterior = 0.0;
+float derivada_filtrada = 0.0;
+unsigned long tempo_anterior = 0;
+unsigned long tempo_serial_anterior = 0;
+const int Ts_ms = 20;
+
+float lerAnguloAS5600() {
+  Wire.beginTransmission(AS5600_ADDR);
+  Wire.write(REG_RAW_ANGLE);
+  Wire.endTransmission(false);
+
+  Wire.requestFrom(AS5600_ADDR, 2);
+
+  if (Wire.available() == 2) {
+    uint16_t highByte = Wire.read();
+    uint16_t lowByte  = Wire.read();
+    uint16_t raw_angle = (highByte << 8) | lowByte;
+    return (raw_angle * 360.0) / 4096.0;
+  }
+  return 0.0;
+}
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin();
+  Wire.setClock(400000);
+
+  Serial.println("% Calibrando AS5600... Deixe a haste pendurada na vertical e parada.");
+  delay(2000);
+
+  float soma_leituras = 0;
+  for(int i=0; i<10; i++) {
+    soma_leituras += lerAnguloAS5600();
+    delay(10);
+  }
+  theta_offset = soma_leituras / 10.0;
+  Serial.print("% Zero calibrado em: ");
+  Serial.println(theta_offset);
+
+  esc.attach(PINO_ESC);
+
+  Serial.println("% Armando o ESC...");
+  esc.writeMicroseconds(1000);
+  delay(3000);
+  Serial.println("% ESC Armado! Subindo suavemente para o setpoint inicial...");
+
+  tempo_anterior = millis();
+  tempo_serial_anterior = millis();
+}
+
+void loop() {
+
+  if (Serial.available() > 0) {
+    char primeiro_char = Serial.peek();
+    if (primeiro_char == '\n' || primeiro_char == '\r' || primeiro_char == ' ') {
+      Serial.read();
+    } else {
+      float novo_setpoint = Serial.parseFloat();
+
+      while (Serial.available() > 0) {
+        Serial.read();
+      }
+
+      if (novo_setpoint >= 0.0 && novo_setpoint <= 90.0) {
+        theta_alvo = novo_setpoint;
+
+        I_out = 0.0;
+        Serial.print("% >> NOVO SETPOINT ALVO: ");
+        Serial.println(theta_alvo);
+      } else {
+        Serial.println("% >> VALOR INVALIDO! Digite entre 0 e 90.");
+      }
+    }
+  }
+
+  unsigned long tempo_atual = millis();
+
+  if (tempo_atual - tempo_anterior >= Ts_ms) {
+    float dt = (tempo_atual - tempo_anterior) / 1000.0;
+    tempo_anterior = tempo_atual;
+
+    bool em_rampa = false;
+    float passo_max = VELOCIDADE_REF * dt;
+    if (theta_ref < theta_alvo) {
+      theta_ref += passo_max;
+      if (theta_ref > theta_alvo) theta_ref = theta_alvo;
+      em_rampa = true;
+    } else if (theta_ref > theta_alvo) {
+      theta_ref -= passo_max;
+      if (theta_ref < theta_alvo) theta_ref = theta_alvo;
+      em_rampa = true;
+    }
+
+    float leitura_atual = lerAnguloAS5600();
+    float theta_medido = leitura_atual - theta_offset;
+
+    if (theta_medido < -180.0) theta_medido += 360.0;
+    if (theta_medido > 180.0) theta_medido -= 360.0;
+
+    float erro = theta_ref - theta_medido;
+
+    float theta_ref_rad = theta_ref * (PI / 180.0);
+    float u_ff = U_OFFSET + (K_GRAV * sin(theta_ref_rad));
+
+    float P_out = Kp * erro;
+
+    float vel_angular = (theta_medido - theta_medido_anterior) / dt;
+    derivada_filtrada = (0.4 * vel_angular) + (0.6 * derivada_filtrada);
+    theta_medido_anterior = theta_medido;
+    float D_out = -Kd * derivada_filtrada;
+
+          I_out += (Ki * erro * dt);
+
+    const float limite_I = 35.0;
+    if (I_out > limite_I)  I_out = limite_I;
+    if (I_out < -limite_I) I_out = -limite_I;
+
+    float u_pid = P_out + I_out + D_out;
+
+    float u_total_float = u_ff + u_pid;
+    int u_total = (int)round(u_total_float);
+
+    if (theta_alvo == 0.0 && theta_ref == 0.0 && theta_medido < 1.0) {
+      u_total = 1015;
+    }
+
+    if (u_total > U_MAX) u_total = U_MAX;
+    if (u_total < U_MIN) u_total = U_MIN;
+
+    esc.writeMicroseconds(u_total);
+
+    if (tempo_atual - tempo_serial_anterior >= 50) {
+      tempo_serial_anterior = tempo_atual;
+
+      Serial.print(theta_alvo);
+      Serial.print("\t");
+      Serial.print(theta_ref);
+      Serial.print("\t");
+      Serial.print(theta_medido);
+      Serial.print("\t");
+      Serial.print(u_pid);
+      Serial.print("\t");
+      Serial.print(u_ff);
+      Serial.print("\t");
+      Serial.println(u_total);
+    }
+  }
+}

@@ -1,0 +1,7 @@
+figuras/
+*.mat
+*.asv
+*.autosave
+*.slxc
+slprj/
+*.original
