@@ -1,6 +1,5 @@
 % Comparação entre a simulação e a planta real (rode antes projeto_pid_digital.m).
 clear; clc; close all;
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'utilitarios'));
 
 caminho_figuras = fullfile(fileparts(mfilename('fullpath')), 'figuras');
 
@@ -61,4 +60,24 @@ if EXPORTAR
     virgula_eixos(fig); exportgraphics(fig, arq_fig, 'ContentType','vector','BackgroundColor','w');
     virgula_eixos(fig); exportgraphics(fig, strrep(arq_fig,'.eps','.png'), 'Resolution',300,'BackgroundColor','w');
     fprintf('Figura exportada em:\n  %s\n', arq_fig);
+end
+
+function virgula_eixos(fig)
+
+    if nargin < 1, fig = gcf; end
+    drawnow;
+    eixos = findall(fig, 'Type', 'axes');
+    for ax = eixos'
+        for eixo = 'XY'
+            if strcmp(get(ax, [eixo 'Scale']), 'linear')
+                ticks = get(ax, [eixo 'Tick']);
+                rotulos = strrep(compose('%g', ticks), '.', ',');
+                rotulos = strrep(rotulos, '-', '$-$');
+                if ~strcmp(get(ax, 'TickLabelInterpreter'), 'latex')
+                    rotulos = strrep(rotulos, '$-$', char(8722));
+                end
+                set(ax, [eixo 'TickLabel'], rotulos, [eixo 'TickMode'], 'manual');
+            end
+        end
+    end
 end

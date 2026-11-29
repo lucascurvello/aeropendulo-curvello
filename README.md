@@ -117,7 +117,6 @@ aeropendulo-curvello/
 │   ├── sensor_as5600/        diagnóstico e leitura do sensor
 │   ├── oscilacao_livre/      registro da posição e cálculo de J e b
 │   └── identificacao/        resposta ao degrau, validação das funções de transferência
-├── utilitarios/              funções auxiliares do MATLAB
 ├── historico/                versões preliminares (não fazem parte do resultado final)
 └── docs/imagens/             figuras deste README
 ```

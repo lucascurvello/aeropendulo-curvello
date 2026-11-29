@@ -1,6 +1,5 @@
 % Projeto do compensador gravitacional + PID e simulação do ensaio.
 clear; clc; close all;
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'utilitarios'));
 pasta = fileparts(mfilename('fullpath'));
 caminho_figuras = fullfile(fileparts(mfilename('fullpath')), 'figuras');
 if ~exist(caminho_figuras, 'dir'), mkdir(caminho_figuras); end
@@ -103,6 +102,26 @@ function [t, ref, th, u] = simula_gc(Kp, Ki_d, Kd_d, Ts, Khat, K_planta)
             ueff = max(un - U_OFFSET, 0);
             acc  = -a1*x(2) + b0*(ueff - K_planta*sind(x(1)));
             x    = x + dt*[x(2); acc];
+        end
+    end
+end
+
+function virgula_eixos(fig)
+
+    if nargin < 1, fig = gcf; end
+    drawnow;
+    eixos = findall(fig, 'Type', 'axes');
+    for ax = eixos'
+        for eixo = 'XY'
+            if strcmp(get(ax, [eixo 'Scale']), 'linear')
+                ticks = get(ax, [eixo 'Tick']);
+                rotulos = strrep(compose('%g', ticks), '.', ',');
+                rotulos = strrep(rotulos, '-', '$-$');
+                if ~strcmp(get(ax, 'TickLabelInterpreter'), 'latex')
+                    rotulos = strrep(rotulos, '$-$', char(8722));
+                end
+                set(ax, [eixo 'TickLabel'], rotulos, [eixo 'TickMode'], 'manual');
+            end
         end
     end
 end

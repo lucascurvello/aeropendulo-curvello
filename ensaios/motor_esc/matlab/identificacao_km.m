@@ -1,6 +1,5 @@
 % Regressão linear do empuxo na faixa de 1040 a 1340 us para obter K_m.
 clear; clc; close all;
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'utilitarios'));
 
 caminho_figuras = fullfile(fileparts(mfilename('fullpath')), 'figuras');
 if ~exist(caminho_figuras, 'dir')
@@ -63,3 +62,23 @@ arquivo_saida = fullfile(caminho_figuras, 'identificacao_km.eps');
 virgula_eixos(gcf);
 exportgraphics(gcf, arquivo_saida, 'ContentType', 'vector', 'BackgroundColor', 'w');
 fprintf('Figura exportada com sucesso em:\n%s\n', arquivo_saida);
+
+function virgula_eixos(fig)
+
+    if nargin < 1, fig = gcf; end
+    drawnow;
+    eixos = findall(fig, 'Type', 'axes');
+    for ax = eixos'
+        for eixo = 'XY'
+            if strcmp(get(ax, [eixo 'Scale']), 'linear')
+                ticks = get(ax, [eixo 'Tick']);
+                rotulos = strrep(compose('%g', ticks), '.', ',');
+                rotulos = strrep(rotulos, '-', '$-$');
+                if ~strcmp(get(ax, 'TickLabelInterpreter'), 'latex')
+                    rotulos = strrep(rotulos, '$-$', char(8722));
+                end
+                set(ax, [eixo 'TickLabel'], rotulos, [eixo 'TickMode'], 'manual');
+            end
+        end
+    end
+end

@@ -1,6 +1,5 @@
 % Ensaio de oscilação livre: decremento logarítmico, zeta, wn e coeficiente b.
 clear; clc; close all;
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'utilitarios'));
 
 nome_arquivo = fullfile(fileparts(mfilename('fullpath')), '..', 'dados', 'Angulos_coeficiente_b.txt');
 caminho_figuras = fullfile(fileparts(mfilename('fullpath')), 'figuras');
@@ -74,3 +73,23 @@ arquivo_saida = fullfile(caminho_figuras, 'ensaio_coeficiente_b.eps');
 virgula_eixos(gcf);
 exportgraphics(gcf, arquivo_saida, 'ContentType', 'vector', 'BackgroundColor', 'w');
 fprintf('Gráfico exportado com sucesso em:\n%s\n', arquivo_saida);
+
+function virgula_eixos(fig)
+
+    if nargin < 1, fig = gcf; end
+    drawnow;
+    eixos = findall(fig, 'Type', 'axes');
+    for ax = eixos'
+        for eixo = 'XY'
+            if strcmp(get(ax, [eixo 'Scale']), 'linear')
+                ticks = get(ax, [eixo 'Tick']);
+                rotulos = strrep(compose('%g', ticks), '.', ',');
+                rotulos = strrep(rotulos, '-', '$-$');
+                if ~strcmp(get(ax, 'TickLabelInterpreter'), 'latex')
+                    rotulos = strrep(rotulos, '$-$', char(8722));
+                end
+                set(ax, [eixo 'TickLabel'], rotulos, [eixo 'TickMode'], 'manual');
+            end
+        end
+    end
+end

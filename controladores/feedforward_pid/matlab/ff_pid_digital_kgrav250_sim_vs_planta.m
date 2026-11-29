@@ -1,6 +1,5 @@
 % Simulação x planta real com K_GRAV = 250 us.
 clear; clc; close all;
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'utilitarios'));
 caminho_figuras = fullfile(fileparts(mfilename('fullpath')), 'figuras');
 if ~exist(caminho_figuras, 'dir'), mkdir(caminho_figuras); end
 arq_real = fullfile(fileparts(mfilename('fullpath')), '..', 'dados', 'FF_PID_DIGITAL_06.txt');
@@ -67,6 +66,26 @@ function [t, ref, th, u] = simula_ff(Kp, Ki_d, Kd_d, Ts, K_FF, K_planta)
             ueff = max(un - U_OFFSET, 0);
             acc  = -a1*x(2) + b0*(ueff - K_planta*sind(x(1)));
             x    = x + dt*[x(2); acc];
+        end
+    end
+end
+
+function virgula_eixos(fig)
+
+    if nargin < 1, fig = gcf; end
+    drawnow;
+    eixos = findall(fig, 'Type', 'axes');
+    for ax = eixos'
+        for eixo = 'XY'
+            if strcmp(get(ax, [eixo 'Scale']), 'linear')
+                ticks = get(ax, [eixo 'Tick']);
+                rotulos = strrep(compose('%g', ticks), '.', ',');
+                rotulos = strrep(rotulos, '-', '$-$');
+                if ~strcmp(get(ax, 'TickLabelInterpreter'), 'latex')
+                    rotulos = strrep(rotulos, '$-$', char(8722));
+                end
+                set(ax, [eixo 'TickLabel'], rotulos, [eixo 'TickMode'], 'manual');
+            end
         end
     end
 end

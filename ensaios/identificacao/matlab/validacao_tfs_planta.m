@@ -1,6 +1,5 @@
 % Planta real x funções de transferência G_id, G_teo,1 e G_teo,2.
 clear; clc; close all;
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'utilitarios'));
 caminho_figuras = fullfile(fileparts(mfilename('fullpath')), 'figuras');
 if ~exist(caminho_figuras, 'dir'), mkdir(caminho_figuras); end
 arq_dados = fullfile(fileparts(mfilename('fullpath')), '..', 'dados', 'validacao_TFs.txt');
@@ -55,3 +54,23 @@ for k = 1:2
     exportgraphics(fig, fullfile(caminho_figuras, strrep(casos(k).arquivo,'.eps','.png')), 'Resolution',150,'BackgroundColor','w');
 end
 disp('Figuras de validação exportadas.');
+
+function virgula_eixos(fig)
+
+    if nargin < 1, fig = gcf; end
+    drawnow;
+    eixos = findall(fig, 'Type', 'axes');
+    for ax = eixos'
+        for eixo = 'XY'
+            if strcmp(get(ax, [eixo 'Scale']), 'linear')
+                ticks = get(ax, [eixo 'Tick']);
+                rotulos = strrep(compose('%g', ticks), '.', ',');
+                rotulos = strrep(rotulos, '-', '$-$');
+                if ~strcmp(get(ax, 'TickLabelInterpreter'), 'latex')
+                    rotulos = strrep(rotulos, '$-$', char(8722));
+                end
+                set(ax, [eixo 'TickLabel'], rotulos, [eixo 'TickMode'], 'manual');
+            end
+        end
+    end
+end

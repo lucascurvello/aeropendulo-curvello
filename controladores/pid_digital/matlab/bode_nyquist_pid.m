@@ -1,6 +1,5 @@
 % Diagramas de Bode e Nyquist da malha aberta e margens de estabilidade.
 clear; clc; close all;
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'utilitarios'));
 caminho_figuras = fullfile(fileparts(mfilename('fullpath')), 'figuras');
 if ~exist(caminho_figuras, 'dir'), mkdir(caminho_figuras); end
 
@@ -111,3 +110,23 @@ end
 theme(fig2,'light'); drawnow;
 virgula_eixos(fig2); exportgraphics(fig2, fullfile(caminho_figuras,'pid_nyquist_malha_aberta.eps'), 'ContentType','vector','BackgroundColor','w');
 disp('Figuras exportadas.');
+
+function virgula_eixos(fig)
+
+    if nargin < 1, fig = gcf; end
+    drawnow;
+    eixos = findall(fig, 'Type', 'axes');
+    for ax = eixos'
+        for eixo = 'XY'
+            if strcmp(get(ax, [eixo 'Scale']), 'linear')
+                ticks = get(ax, [eixo 'Tick']);
+                rotulos = strrep(compose('%g', ticks), '.', ',');
+                rotulos = strrep(rotulos, '-', '$-$');
+                if ~strcmp(get(ax, 'TickLabelInterpreter'), 'latex')
+                    rotulos = strrep(rotulos, '$-$', char(8722));
+                end
+                set(ax, [eixo 'TickLabel'], rotulos, [eixo 'TickMode'], 'manual');
+            end
+        end
+    end
+end

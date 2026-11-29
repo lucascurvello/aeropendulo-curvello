@@ -1,5 +1,4 @@
 % Curva de empuxo do motor em função do sinal de controle (dados da balança).
-addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', '..', 'utilitarios'));
 
 u_t = [1040, 1070, 1090, 1100, 1120, 1140, 1160, 1180, 1200, ...
     1220, 1230, 1240, 1260, 1280, 1300, 1320, 1340, 1360, 1380, 1400];
@@ -38,3 +37,23 @@ end
 virgula_eixos(gcf);
 exportgraphics(gcf, fullfile(caminho_figuras, 'caracterizacao_motor.eps'), ...
     'ContentType', 'vector', 'BackgroundColor', 'w');
+
+function virgula_eixos(fig)
+
+    if nargin < 1, fig = gcf; end
+    drawnow;
+    eixos = findall(fig, 'Type', 'axes');
+    for ax = eixos'
+        for eixo = 'XY'
+            if strcmp(get(ax, [eixo 'Scale']), 'linear')
+                ticks = get(ax, [eixo 'Tick']);
+                rotulos = strrep(compose('%g', ticks), '.', ',');
+                rotulos = strrep(rotulos, '-', '$-$');
+                if ~strcmp(get(ax, 'TickLabelInterpreter'), 'latex')
+                    rotulos = strrep(rotulos, '$-$', char(8722));
+                end
+                set(ax, [eixo 'TickLabel'], rotulos, [eixo 'TickMode'], 'manual');
+            end
+        end
+    end
+end
