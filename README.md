@@ -142,6 +142,20 @@ Em cada controlador, rode primeiro o script de projeto, que gera o arquivo `.mat
 | Feedforward + PID | `projeto_ff_pid_digital.m` | `ff_pid_digital_sim_vs_planta.m` e `ff_pid_digital_kgrav250_sim_vs_planta.m` |
 | Compensador gravitacional | `projeto_compensador_gravitacional.m` | `gc_sim_vs_planta.m` |
 
+### Dados dos ensaios
+
+Cada pasta `dados/` guarda a saída serial gravada na bancada. Nos controladores:
+
+| Arquivo | Ensaio |
+|---|---|
+| `PID_PURO_06.txt` | PID digital, rampa até 60° |
+| `FF_PID_DIGITAL_03.txt` | Feedforward + PID do primeiro projeto (ω_n = 4 rad/s, p3 = 3,5), que oscilou na bancada |
+| `FF_PID_DIGITAL_04.txt` | Feedforward + PID final com *K_grav* = 309,28 µs (modelo) |
+| `FF_PID_DIGITAL_05.txt` e `FF_PID_DIGITAL_06.txt` | Feedforward + PID final com *K_grav* = 250 µs (duas repetições) |
+| `COMPENSADOR_01.txt` | Compensador gravitacional |
+
+O arquivo `PID_PURO_06.txt` foi cortado em 42 s, porque depois disso a gravação seguiu com a haste perturbada e, por fim, com o motor sem resposta.
+
 Os scripts `simulacao_*.m` são versões independentes da simulação de cada ensaio, sem dependências.
 
 Toolboxes usadas: Control System Toolbox, System Identification Toolbox (ensaios de identificação) e Simulink (modelos `.slx`).

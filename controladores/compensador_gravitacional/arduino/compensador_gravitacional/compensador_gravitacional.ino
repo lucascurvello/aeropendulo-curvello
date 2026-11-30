@@ -18,7 +18,7 @@ const float Ki_d = 0.1101;
 const float Kd_d = 4.2529;
 
 const float U_OFFSET = 1035.0;
-const float K_HAT    = 250.0;
+const float K_GRAV   = 250.0;
 
 const int   U_MIN = 1000;
 const int   U_MAX = 1340;
@@ -67,7 +67,7 @@ void setup() {
   Wire.setClock(400000);
 
   Serial.println("% COMPENSADOR GRAVITACIONAL + PID DIGITAL: Kp=1.7646 Ki_d=0.1101 Kd_d=4.2529 wn=3 Ts=130ms");
-  Serial.println("% GC: U_OFFSET=1035 K_HAT=250.0 | I_MAX=80");
+  Serial.println("% GC: U_OFFSET=1035 K_GRAV=250.0 | I_MAX=80");
   Serial.println("% Calibrando AS5600... Deixe a haste pendurada na vertical e parada.");
   delay(2000);
   float soma = 0;
@@ -122,7 +122,7 @@ void loop() {
   float theta_medido = lerThetaMedido();
   float erro = theta_ref - theta_medido;
 
-  float u_gc = U_OFFSET + K_HAT * sin(theta_medido * PI / 180.0);
+  float u_gc = U_OFFSET + K_GRAV * sin(theta_medido * PI / 180.0);
 
   float P_out = Kp * erro;
   if (!em_rampa) {
