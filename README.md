@@ -1,6 +1,6 @@
 # Aeropêndulo didático
 
-Planta didática de controle desenvolvida como Trabalho de Conclusão de Curso em Engenharia Elétrica na UDESC. O aeropêndulo é uma haste articulada em um pivô e impulsionada, na outra ponta, por um motor *brushless* com hélice. O objetivo é levar a haste a um ângulo de referência controlando o empuxo do motor.
+Planta didática de controle desenvolvida como Trabalho de Conclusão de Curso em Engenharia Elétrica no Centro de Ciências Tecnológicas (CCT) da Universidade do Estado de Santa Catarina (Udesc), em Joinville. O aeropêndulo é uma haste articulada em um pivô e impulsionada, na outra ponta, por um motor *brushless* com hélice. O objetivo é levar a haste a um ângulo de referência controlando o empuxo do motor.
 
 O projeto segue a abordagem da aprendizagem baseada em projetos (ABP). A bancada permite percorrer o ciclo completo de um problema de controle: construção da planta, identificação dos parâmetros, modelagem, projeto dos controladores, simulação e validação na planta real.
 
@@ -15,18 +15,26 @@ Este repositório reúne todos os códigos usados no trabalho: os firmwares do A
 - [Hardware](#hardware)
 - [Modelo da planta](#modelo-da-planta)
 - [Controladores](#controladores)
+- [Resultados](#resultados)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Como usar](#como-usar)
 - [Histórico](#histórico)
 
 ## Hardware
 
-| Componente | Função | Ligação |
-|---|---|---|
-| Arduino Uno | Controlador (amostragem de 130 ms nos controladores finais) | — |
-| Sensor magnético AS5600 | Ângulo da haste (12 bits) | I²C, endereço `0x36` (SDA em A4, SCL em A5) |
-| ESC + motor *brushless* + hélice | Atuador | Sinal do ESC no pino 9 (pulso de 1000 a 2000 µs) |
-| Potenciômetro | Referência manual nos ensaios de bancada | A0 |
+| Componente | Modelo | Função | Ligação |
+|---|---|---|---|
+| Microcontrolador | Arduino Uno | Controlador (amostragem de 130 ms nos controladores finais) | — |
+| Sensor magnético | AS5600 | Ângulo da haste (12 bits, cerca de 0,088°) | I²C a 400 kHz, endereço `0x36` (SDA em A4, SCL em A5) |
+| ESC | Hobbywing Skywalker 60A | Controle de velocidade do motor | Sinal no pino 9 (pulso de 1000 a 2000 µs) |
+| Motor *brushless* | DYS D3536, 1250 KV (1250 rpm/V) | Atuador | Saída do ESC |
+| Hélice | 9x6E | Empuxo | — |
+| Fonte de bancada | Minipa MPC-3003 | Alimentação em 11,1 V, dois canais em paralelo (até 6 A) | Entrada do ESC |
+| Potenciômetro | — | Comando manual nos ensaios em malha aberta | A0 |
+
+A haste é um tubo de alumínio de 12,5 mm de diâmetro, apoiado em dois rolamentos no pivô. A base, o suporte do pivô, a fixação do motor e a caixa do Arduino foram impressos em 3D.
+
+O custo dos componentes foi de R$ 401,60 (preços de novembro de 2026), sem contar a fonte e a estrutura. Como o ESC de 60 A está sobredimensionado, um ESC de 20 A, como o Hobbywing Skywalker 20A V2, reduz o custo para R$ 227,28.
 
 O comando do motor é a largura do pulso enviado ao ESC, em microssegundos. Os controladores limitam o sinal entre 1000 e 1340 µs: acima de 1340 µs, o empuxo praticamente deixa de aumentar. Os dados são enviados pela serial (115200 baud) e gravados com o CoolTerm.
 
@@ -38,7 +46,7 @@ Com o ângulo θ em graus e o comando *u* em microssegundos, a dinâmica da hast
 θ'' = −a1·θ' + b0·[u − U_offset − K_grav·sin(θ)]
 ```
 
-Linearizando em torno de 60°, a função de transferência identificada é
+A função de transferência identificada com o *System Identification* do MATLAB, válida em torno de 60°, é
 
 ```
 G(s) = Θ(s)/U(s) = 4,25 / (s² + 2,235 s + 11,82)
@@ -49,10 +57,10 @@ G(s) = Θ(s)/U(s) = 4,25 / (s² + 2,235 s + 11,82)
 | Massa do conjunto móvel, *m* | 0,240 kg | Balança |
 | Distância do pivô à hélice, *L* | 0,486 m | Medição |
 | Distância do pivô ao centro de massa, *L_cm* | 0,405 m | Medição |
-| Momento de inércia, *J* | 0,0410 kg·m² | Ensaio de oscilação livre |
+| Momento de inércia, *J* | 0,0410 kg·m² (0,0438 kg·m² pela geometria) | Ensaio de oscilação livre |
 | Atrito viscoso, *b* | 0,04008 N·m·s/rad | Ensaio de oscilação livre |
 | Coeficiente de empuxo, *K_m* | 0,006344 N/µs | Regressão do empuxo medido em balança |
-| Zona morta do ESC, *U_offset* | 1035 µs | Bancada |
+| Zona morta do ESC, *U_offset* | 1035 µs (1015,4 µs pela regressão de *K_m*) | Bancada |
 | Ganho gravitacional, *K_grav* | 309,28 µs (modelo) / 250 µs (bancada) | Modelo e ajuste experimental na bancada |
 
 ## Controladores
@@ -92,6 +100,23 @@ O termo `U_offset + K_grav·sin(θ)` usa o ângulo **medido** e cancela o torque
 - Margens: 58,1° de fase, 14,8 dB de ganho e 0,355 s de margem de atraso
 
 <p align="center"><img src="docs/imagens/resultado_compensador.png" width="620" alt="Compensador gravitacional: simulação x planta real"></p>
+
+Nas figuras de resultado, o primeiro gráfico mostra o ângulo da haste, o segundo o sinal de controle, o terceiro as parcelas do sinal (termo baseado no modelo e PID, com o *offset* descontado) e o último os termos proporcional, integral e derivativo do PID.
+
+## Resultados
+
+Erro RMS de seguimento entre a referência e o ângulo medido na planta real, calculado por `analise_rms_parcelas.m`:
+
+| Controlador | Ensaio completo | Referência em rampa | Referência parada | RMS de *u_pid* |
+|---|---|---|---|---|
+| PID digital | 7,43° | 18,60° | 3,14° | 195,5 µs |
+| Feedforward + PID (*K_grav* = 309,28 µs) | 3,06° | 6,47° | 1,61° | 33,3 µs |
+| Feedforward + PID (*K_grav* = 250 µs) | 3,09° | 6,69° | 1,48° | 9,4 µs |
+| Compensador gravitacional | 4,22° | 7,24° | 3,25° | 9,5 µs |
+
+O PID digital foi avaliado com uma única rampa até 60°, e os demais com degraus de 15° a cada 5 s, então ele não é diretamente comparável aos outros. Entre os ensaios com degraus, o Feedforward + PID teve o menor erro. A correção de *K_grav* praticamente não mudou o erro total, mas reduziu a parcela do PID de 33,3 para 9,4 µs, ou seja, o termo antecipativo passou a fornecer quase todo o esforço de sustentação.
+
+Os ensaios também mostraram não idealidades que o modelo não representa: a zona morta do conjunto ESC e motor, o atraso do atuador (que tornou instável o primeiro projeto do Feedforward + PID, com ω_n = 4 rad/s) e a variação do ganho gravitacional equivalente com o ângulo.
 
 ## Estrutura do repositório
 
@@ -169,4 +194,5 @@ A pasta `historico/` guarda as versões intermediárias do desenvolvimento: PIDs
 
 ## Autor
 
-Lucas Curvello — Engenharia Elétrica, UDESC.
+Lucas Araujo Curvello, Engenharia Elétrica, Udesc (2026).
+Orientador: Prof. Dr. Douglas Wildgrube Bertol.
