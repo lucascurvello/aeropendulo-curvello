@@ -5,7 +5,7 @@ Planta didática de controle desenvolvida como Trabalho de Conclusão de Curso e
 O projeto segue a abordagem da aprendizagem baseada em projetos (ABP). A bancada permite percorrer o ciclo completo de um problema de controle: construção da planta, identificação dos parâmetros, modelagem, projeto dos controladores, simulação e validação na planta real.
 
 <p align="center">
-  <img src="docs/imagens/planta_aeropendulo.svg" width="380" alt="Esquema do aeropêndulo">
+  <img src="docs/imagens/planta_aeropendulo.png" width="380" alt="Esquema do aeropêndulo">
 </p>
 
 Este repositório reúne todos os códigos usados no trabalho: os firmwares do Arduino, os scripts e modelos do MATLAB/Simulink e os dados dos ensaios.
@@ -71,7 +71,7 @@ Os três controladores foram projetados por alocação de polos com o segurador 
 
 Controlador de referência. Sem nenhuma compensação da gravidade, a ação integral precisa acumular todo o esforço que sustenta a haste.
 
-<p align="center"><img src="docs/imagens/diagrama_pid.svg" width="620" alt="Diagrama de blocos do PID digital"></p>
+<p align="center"><img src="docs/imagens/diagrama_pid.png" width="620" alt="Diagrama de blocos do PID digital"></p>
 
 - Ganhos: *K_p* = 0,2213 µs/°, *K_i* = 2,657 µs/(°·s), *K_d* = 0,6473 µs·s/°
 - Margens: 86,5° de fase e 15,5 dB de ganho
@@ -82,7 +82,7 @@ Controlador de referência. Sem nenhuma compensação da gravidade, a ação int
 
 O termo antecipativo `U_offset + K_grav·sin(θ_ref)` fornece o esforço de equilíbrio do ângulo de referência, e o PID corrige o erro residual. A integral fica pausada durante a rampa da referência.
 
-<p align="center"><img src="docs/imagens/diagrama_feedforward_pid.svg" width="620" alt="Diagrama de blocos do Feedforward + PID"></p>
+<p align="center"><img src="docs/imagens/diagrama_feedforward_pid.png" width="620" alt="Diagrama de blocos do Feedforward + PID"></p>
 
 - Ganhos: *K_p* = 0,877 µs/°, *K_i* = 3,551 µs/(°·s), *K_d* = 0,767 µs·s/°
 - Margens: 80,5° de fase, 13,1 dB de ganho e 0,30 s de margem de atraso
@@ -94,7 +94,7 @@ O termo antecipativo `U_offset + K_grav·sin(θ_ref)` fornece o esforço de equi
 
 O termo `U_offset + K_grav·sin(θ)` usa o ângulo **medido** e cancela o torque da gravidade a cada amostra. Com isso, a planta vista pelo PID passa a ser `b0 / [s(s + a1)]` em qualquer ângulo.
 
-<p align="center"><img src="docs/imagens/diagrama_compensador.svg" width="620" alt="Diagrama de blocos do compensador gravitacional"></p>
+<p align="center"><img src="docs/imagens/diagrama_compensador.png" width="620" alt="Diagrama de blocos do compensador gravitacional"></p>
 
 - Ganhos: *K_p* = 1,765 µs/°, *K_i* = 0,847 µs/(°·s), *K_d* = 0,553 µs·s/°
 - Margens: 58,1° de fase, 14,8 dB de ganho e 0,355 s de margem de atraso
