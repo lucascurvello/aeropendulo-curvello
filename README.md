@@ -53,7 +53,7 @@ G(s) = Θ(s)/U(s) = 4,25 / (s² + 2,235 s + 11,82)
 | Atrito viscoso, *b* | 0,04008 N·m·s/rad | Ensaio de oscilação livre |
 | Coeficiente de empuxo, *K_m* | 0,006344 N/µs | Regressão do empuxo medido em balança |
 | Zona morta do ESC, *U_offset* | 1035 µs | Bancada |
-| Ganho gravitacional, *K_grav* | 309,28 µs (modelo) / 250 µs (medido) | Modelo e ensaios do Feedforward + PID |
+| Ganho gravitacional, *K_grav* | 309,28 µs (modelo) / 250 µs (bancada) | Modelo e ajuste experimental na bancada |
 
 ## Controladores
 
@@ -78,7 +78,7 @@ O termo antecipativo `U_offset + K_grav·sin(θ_ref)` fornece o esforço de equi
 
 - Ganhos: *K_p* = 0,877 µs/°, *K_i* = 3,551 µs/(°·s), *K_d* = 0,767 µs·s/°
 - Margens: 80,5° de fase, 13,1 dB de ganho e 0,30 s de margem de atraso
-- Com *K_grav* = 250 µs, medido na bancada, a parcela do PID em regime ficou próxima de zero
+- Com *K_grav* = 250 µs, ajustado na bancada, a parcela do PID em regime ficou próxima de zero
 
 <p align="center"><img src="docs/imagens/resultado_ff_pid.png" width="620" alt="Feedforward + PID: simulação x planta real"></p>
 
@@ -108,10 +108,11 @@ aeropendulo-curvello/
 │   │   ├── arduino/ff_pid_digital_kgrav_modelo/   firmware com K_grav do modelo (309,28 µs)
 │   │   ├── matlab/
 │   │   └── dados/
-│   └── compensador_gravitacional/
-│       ├── arduino/compensador_gravitacional/
-│       ├── matlab/
-│       └── dados/
+│   ├── compensador_gravitacional/
+│   │   ├── arduino/compensador_gravitacional/
+│   │   ├── matlab/
+│   │   └── dados/
+│   └── comparacao/matlab/          erros RMS e parcelas do sinal de controle dos três controladores
 ├── ensaios/
 │   ├── motor_esc/            teste do motor e curva de empuxo (K_m)
 │   ├── sensor_as5600/        diagnóstico e leitura do sensor
@@ -141,6 +142,8 @@ Em cada controlador, rode primeiro o script de projeto, que gera o arquivo `.mat
 | PID digital | `projeto_pid_digital.m` | `pid_digital_sim_vs_planta.m` |
 | Feedforward + PID | `projeto_ff_pid_digital.m` | `ff_pid_digital_sim_vs_planta.m` e `ff_pid_digital_kgrav250_sim_vs_planta.m` |
 | Compensador gravitacional | `projeto_compensador_gravitacional.m` | `gc_sim_vs_planta.m` |
+
+Para comparar os três controladores, rode `controladores/comparacao/matlab/analise_rms_parcelas.m`. Ele lê as gravações das pastas `dados/`, refaz as simulações e mostra no Command Window os erros RMS de seguimento, no ensaio completo e em cada patamar. Também gera as figuras com o ângulo da haste, o sinal de controle, as parcelas do sinal (termo baseado no modelo e PID) e os termos proporcional, integral e derivativo.
 
 ### Dados dos ensaios
 
